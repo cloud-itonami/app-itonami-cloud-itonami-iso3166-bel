@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-bel
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.belmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-bel")
+  (:iri-base "https://itonami.cloud/ns/bel-market-entry-compliance#")
+
+  (class :bel-market-entry-compliance/StatutoryObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bel-market-entry-compliance/entityId)
+    (:required [:bel-market-entry-compliance/entityId :bel-market-entry-compliance/iso3Code :bel-market-entry-compliance/statuteReference :bel-market-entry-compliance/obligationText :bel-market-entry-compliance/sourceUrl :bel-market-entry-compliance/retrievedAt :bel-market-entry-compliance/isVerified])
+    (:invariant "Every obligation must cite a source URL that was actually fetched and read on :statute/retrieved-at; no obligation may exist without spec-ba")
+    (:meaning "Source of truth for Belgian statutory obligations, keyed by uppercase ISO3 code, mirroring the statute.facts catalog structure."))
+
+  (class :bel-market-entry-compliance/CultureCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bel-market-entry-compliance/entityId)
+    (:required [:bel-market-entry-compliance/entityId :bel-market-entry-compliance/iso3Code :bel-market-entry-compliance/category :bel-market-entry-compliance/name :bel-market-entry-compliance/summary :bel-market-entry-compliance/sourceUrl :bel-market-entry-compliance/retrievedAt])
+    (:invariant "An item not in culture.facts/catalog has no spec-basis and must never be fabricated; summaries state only what the cited source confirms.")
+    (:meaning "Country-level regional-culture catalog source of truth, keyed by uppercase ISO3, covering national dishes, protected products, beverages, cr"))
+
+  (class :bel-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bel-market-entry-compliance/entityId)
+    (:required [:bel-market-entry-compliance/entityId :bel-market-entry-compliance/phaseName :bel-market-entry-compliance/phaseOrder :bel-market-entry-compliance/isRequired :bel-market-entry-compliance/startedAt :bel-market-entry-compliance/completedAt])
+    (:invariant "Phases must be advanced sequentially; a phase cannot be completed before its predecessor is completed.")
+    (:meaning "Defines the ordered phase lifecycle for public-sector market entry, with each phase having a deterministic start and completion state."))
+
+  (class :bel-market-entry-compliance/ComplianceRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bel-market-entry-compliance/entityId)
+    (:required [:bel-market-entry-compliance/entityId :bel-market-entry-compliance/actorIdentifier :bel-market-entry-compliance/registrationStatus :bel-market-entry-compliance/taxVerificationStatus :bel-market-entry-compliance/euEstablishmentConfirmed :bel-market-entry-compliance/lastUpdated])
+    (:invariant "An actor with euEstablishmentConfirmed=false and taxVerificationStatus=unverified must not be granted active registration.")
+    (:meaning "Tracks the compliance and registration status of market-entry actors within the BEL jurisdiction."))
+
+  (class :bel-market-entry-compliance/GovernanceActor
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bel-market-entry-compliance/entityId)
+    (:required [:bel-market-entry-compliance/entityId :bel-market-entry-compliance/actorName :bel-market-entry-compliance/iso3Jurisdiction :bel-market-entry-compliance/endpointUrl :bel-market-entry-compliance/isActive :bel-market-entry-compliance/lastHeartbeat])
+    (:invariant "Only one governance actor may be active for a given ISO3 jurisdiction at any time.")
+    (:meaning "Defines the autonomous governance actor responsible for enforcing compliance rules and managing phase transitions."))
+
+  (class :bel-market-entry-compliance/ProvenanceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:bel-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bel-market-entry-compliance/entityId)
+    (:required [:bel-market-entry-compliance/entityId :bel-market-entry-compliance/sourceUrl :bel-market-entry-compliance/retrievedAt :bel-market-entry-compliance/contentHash :bel-market-entry-compliance/isVerified])
+    (:invariant "A provenance record is invalid if contentHash is missing or if isVerified=false; entries without provenance must be rejected.")
+    (:meaning "Enforces the provenance discipline that every catalog entry must cite a verifiable source, with content hashing for integrity."))
+
+  (relation :bel-market-entry-compliance/statutoryObligationForCountry
+    (:from :bel-market-entry-compliance/StatutoryObligation)
+    (:to :bel-market-entry-compliance/ComplianceRegistry)
+    (:foreign-key :bel-market-entry-compliance/entityId))
+
+  (relation :bel-market-entry-compliance/cultureEntryProvenance
+    (:from :bel-market-entry-compliance/CultureCatalogEntry)
+    (:to :bel-market-entry-compliance/ProvenanceRecord)
+    (:foreign-key :bel-market-entry-compliance/entityId))
+
+  (relation :bel-market-entry-compliance/governanceActorOverseesPhase
+    (:from :bel-market-entry-compliance/GovernanceActor)
+    (:to :bel-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :bel-market-entry-compliance/entityId))
+
+  (relation :bel-market-entry-compliance/complianceRegistryTracksPhase
+    (:from :bel-market-entry-compliance/ComplianceRegistry)
+    (:to :bel-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :bel-market-entry-compliance/entityId))
+
+  (relation :bel-market-entry-compliance/statutoryObligationProvenance
+    (:from :bel-market-entry-compliance/StatutoryObligation)
+    (:to :bel-market-entry-compliance/ProvenanceRecord)
+    (:foreign-key :bel-market-entry-compliance/entityId))
+
+  (action :bel-market-entry-compliance/verify-statutory-obligation
+    (:target :bel-market-entry-compliance/StatutoryObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a statutory obligation as verified after confirming its content against the cited source URL."))
+
+  (action :bel-market-entry-compliance/register-market-entry-actor
+    (:target :bel-market-entry-compliance/ComplianceRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a compliance registry record for an actor entering the Belgian public-sector market."))
+
+  (action :bel-market-entry-compliance/advance-market-entry-phase
+    (:target :bel-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a market-entry phase from started to completed, recording the completion timestamp."))
+
+  (action :bel-market-entry-compliance/record-culture-provenance
+    (:target :bel-market-entry-compliance/ProvenanceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a provenance entry for a culture catalog item, citing the source URL and retrieval timestamp."))
+
+  (action :bel-market-entry-compliance/activate-governance-actor
+    (:target :bel-market-entry-compliance/GovernanceActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a governance actor for the BEL jurisdiction, setting it as the active compliance enforcer."))
+
+)
