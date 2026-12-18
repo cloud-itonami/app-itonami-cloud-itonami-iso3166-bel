@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CultureCatalogEntry } from './CultureCatalogEntry.js';
-import type { StatutoryObligation } from './StatutoryObligation.js';
+import type { Iso3166BelSchemeEntry } from './Iso3166BelSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProvenanceRecord {
+export namespace Iso3166BelReceipt {
   export type PropertyKeys =
-    | 'contentHash'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'retrievedAt'
-    | 'sourceUrl'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly catalogEntry: $SingleLinkAccessor<CultureCatalogEntry>;
-    readonly obligation: $SingleLinkAccessor<StatutoryObligation>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166BelSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,12 +58,6 @@ export namespace ProvenanceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,21 +70,39 @@ export namespace ProvenanceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,38 +115,44 @@ export namespace ProvenanceRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProvenanceRecord, ProvenanceRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166BelReceipt, Iso3166BelReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProvenanceRecord.Props = keyof ProvenanceRecord.Props,
-  > = $Osdk.Instance<ProvenanceRecord, OPTIONS, K>;
+    K extends keyof Iso3166BelReceipt.Props = keyof Iso3166BelReceipt.Props,
+  > = $Osdk.Instance<Iso3166BelReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProvenanceRecord.Props = keyof ProvenanceRecord.Props,
+    K extends keyof Iso3166BelReceipt.Props = keyof Iso3166BelReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProvenanceRecord extends $ObjectTypeDefinition {
+export interface Iso3166BelReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProvenanceRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166BelReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProvenanceRecord.ObjectSet;
-    props: ProvenanceRecord.Props;
-    linksType: ProvenanceRecord.Links;
-    strictProps: ProvenanceRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ProvenanceRecord';
-    description: 'A record tracking the provenance of a catalog entry, ensuring every fact cites a source URL that was actually fetched and read, with no fabricated entries.';
-    displayName: 'Provenance Record';
+    objectSet: Iso3166BelReceipt.ObjectSet;
+    props: Iso3166BelReceipt.Props;
+    linksType: Iso3166BelReceipt.Links;
+    strictProps: Iso3166BelReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166BelReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-BEL.';
+    displayName: 'ISO3166-BEL Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,25 +160,24 @@ export interface ProvenanceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogEntry: $ObjectMetadata.Link<CultureCatalogEntry, false>;
-      obligation: $ObjectMetadata.Link<StatutoryObligation, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166BelSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CanonicalTargetId'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,12 +193,6 @@ export interface ProvenanceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -193,21 +205,39 @@ export interface ProvenanceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'ReceiptId'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,22 +250,28 @@ export interface ProvenanceRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ProvenanceRecord';
+    rid: 'ri.Iso3166BelReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProvenanceRecord = {
+export const Iso3166BelReceipt = {
   type: 'object',
-  apiName: 'ProvenanceRecord',
+  apiName: 'Iso3166BelReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProvenanceRecord',
+    rid: 'ri.Iso3166BelReceipt',
   },
-} satisfies ProvenanceRecord & { internalDoNotUseMetadata: { rid: string } } as ProvenanceRecord;
+} satisfies Iso3166BelReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166BelReceipt;
